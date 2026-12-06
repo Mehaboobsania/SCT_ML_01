@@ -1,191 +1,136 @@
-# 🏠 House Price Prediction using Linear Regression
+# House Price Prediction using Linear Regression
 
-A Machine Learning project that predicts house prices based on various property features using the Linear Regression algorithm. This project demonstrates the complete machine learning workflow, including data preprocessing, exploratory data analysis (EDA), model training, evaluation, and prediction.
+A machine learning project that predicts house sale prices from property features
+using scikit-learn **Linear Regression**. It demonstrates a complete ML workflow:
+data loading, exploratory data analysis (EDA), preprocessing, model training,
+evaluation, prediction, model persistence, and an optional web dashboard.
 
----
+## Task
 
-## 📌 Project Overview
+Regression: estimate `SalePrice` for a house given its characteristics
+(location, size, quality, year built, garage, basement, etc.).
 
-The objective of this project is to build a regression model capable of estimating the sale price of a house based on its characteristics. The model is trained using the House Prices dataset from Kaggle and evaluated using standard regression metrics.
+The project contains one subproject, `house-price-prediction/`, which holds all
+code, data, and generated artifacts.
 
----
+## Data
 
-## 📂 Dataset
+- **Dataset:** [House Prices: Advanced Regression Techniques](https://www.kaggle.com/competitions/house-prices-advanced-regression-techniques) (Kaggle)
+- Training file: `house-price-prediction/data/train.csv` (includes the target `SalePrice`; `Id` is the row id)
+- Inference file: `house-price-prediction/data/test.csv` (same features, no `SalePrice`)
+- Typical features: `LotArea`, `OverallQual`, `OverallCond`, `YearBuilt`,
+  `TotalBsmtSF`, `BedroomAbvGr`, `FullBath`, `GarageArea`, `GrLivArea`, `Neighborhood`, ...
+- Target: `SalePrice`
 
-**Dataset:** House Prices: Advanced Regression Techniques
+To use your own copy, download `train.csv` / `test.csv` from Kaggle and place
+them in `house-price-prediction/data/`. **No Kaggle account or API key is
+needed to run the project**: if `data/train.csv` or `data/test.csv` is missing,
+`main.py` automatically generates a small synthetic Kaggle-like dataset
+(see `src/utils.py:generate_synthetic_data`).
 
-**Source:** Kaggle
-
-https://www.kaggle.com/competitions/house-prices-advanced-regression-techniques
-
-The dataset contains various features describing residential homes, such as:
-
-- Lot Area
-- Overall Quality
-- Overall Condition
-- Year Built
-- Total Basement Area
-- Number of Bedrooms
-- Number of Bathrooms
-- Garage Area
-- Living Area
-- Sale Price (Target Variable)
-
----
-
-## 🎯 Objectives
-
-- Load and explore the dataset
-- Clean and preprocess the data
-- Handle missing values
-- Encode categorical features
-- Train a Linear Regression model
-- Evaluate model performance
-- Predict house prices for unseen data
-- Save the trained model
-
----
-
-## 🛠️ Technologies Used
-
-- Python
-- Pandas
-- NumPy
-- Matplotlib
-- Seaborn
-- Scikit-learn
-- Joblib
-
----
-
-## 📁 Project Structure
+## Project Structure
 
 ```
-House-Price-Prediction/
-│
-├── data/
-│   ├── train.csv
-│   └── test.csv
-│
-├── models/
-│   └── linear_regression_model.pkl
-│
-├── outputs/
-│   ├── correlation_heatmap.png
-│   ├── actual_vs_predicted.png
-│   └── residual_plot.png
-│
-├── main.py
-├── requirements.txt
-└── README.md
+SCT_ML_01/
+├── README.md                     # This file
+├── .gitignore
+└── house-price-prediction/
+    ├── main.py                   # End-to-end pipeline orchestrator
+    ├── app.py                    # Streamlit web dashboard
+    ├── requirements.txt          # Python dependencies
+    ├── data/                     # train.csv / test.csv
+    ├── src/
+    │   ├── __init__.py
+    │   ├── utils.py              # Directory setup, synthetic data fallback
+    │   ├── eda.py                # Exploratory data analysis + plots
+    │   ├── preprocessing.py      # Cleaning + sklearn preprocessing pipeline
+    │   └── model.py              # Train / evaluate / persist / predict
+    ├── models/                   # Serialized model (linear_regression_model.joblib)
+    └── outputs/                  # Generated plots + predictions_submission.csv
 ```
 
----
+## Installation
 
-## ⚙️ Installation
-
-Clone the repository
+Requires Python 3.9+.
 
 ```bash
-git clone https://github.com/your-username/House-Price-Prediction.git
-```
+cd house-price-prediction
 
-Move into the project folder
+python -m venv .venv
+# Windows PowerShell:  .venv\Scripts\Activate.ps1
+# Windows CMD:         .venv\Scripts\activate.bat
+# macOS/Linux:         source .venv/bin/activate
 
-```bash
-cd House-Price-Prediction
-```
-
-Install the required packages
-
-```bash
 pip install -r requirements.txt
 ```
 
-Download the Kaggle dataset and place the following files inside the **data/** folder:
+## Running
 
-- train.csv
-- test.csv
-
----
-
-## ▶️ Running the Project
-
-Execute the main script
+### Option 1: Main pipeline
 
 ```bash
 python main.py
 ```
 
-The program will:
+This will:
 
-- Load the dataset
-- Perform preprocessing
-- Train the Linear Regression model
-- Evaluate the model
-- Display visualizations
-- Save the trained model
+1. Create `data/`, `models/`, `outputs/` if missing; generate synthetic data if the Kaggle CSVs are absent
+2. Run EDA and save plots to `outputs/`
+3. Clean data, build a scikit-learn `ColumnTransformer` (median imputation + scaling for numeric; `"Missing"` fill + one-hot for categorical)
+4. Split 80/20 train/validation, train `LinearRegression`, print metrics
+5. Save diagnostic plots and the fitted pipeline to `models/linear_regression_model.joblib`
+6. Write Kaggle-style predictions to `outputs/predictions_submission.csv`
 
----
+### Option 2: Streamlit dashboard
 
-## 📊 Model Evaluation
+```bash
+python main.py            # once, to train + save the model
+streamlit run app.py
+```
 
-The model is evaluated using:
+Adjust house features in the sidebar to get a live price estimate.
+The dashboard expects the trained model at `models/linear_regression_model.joblib`.
 
-- Mean Absolute Error (MAE)
-- Mean Squared Error (MSE)
-- Root Mean Squared Error (RMSE)
-- R² Score
+## Model Evaluation
 
----
+Metrics printed by `main.py` (validation split):
 
-## 📈 Visualizations
+- MAE — Mean Absolute Error
+- MSE — Mean Squared Error
+- RMSE — Root Mean Squared Error
+- R² — coefficient of determination
 
-The project generates several visualizations including:
+Diagnostic plots: `actual_vs_predicted.png`, `residual_plot.png`.
 
-- Correlation Heatmap
-- Feature Distribution
-- Actual vs Predicted Prices
-- Residual Plot
-
----
-
-## 💾 Model Saving
-
-The trained model is saved using Joblib for future predictions.
-
-Example:
+## Loading the Trained Model
 
 ```python
 import joblib
 
-model = joblib.load("models/linear_regression_model.pkl")
+model = joblib.load("house-price-prediction/models/linear_regression_model.joblib")
 ```
 
----
+The saved object is a full scikit-learn `Pipeline` (preprocessing + regressor),
+so raw (unscaled, unencoded) feature columns can be passed directly to `predict`.
 
-## 🚀 Future Improvements
+## Technologies
 
-- Feature Engineering
-- Hyperparameter Tuning
-- Cross Validation
-- Compare with Ridge and Lasso Regression
-- Deploy as a Flask or Streamlit Web Application
+Python, pandas, NumPy, scikit-learn, Matplotlib, Seaborn, Joblib, Streamlit.
 
----
+## Future Improvements
 
+- Feature engineering
+- Hyperparameter tuning / cross-validation
+- Compare Ridge / Lasso / tree-based regressors
+- Deploy as a web app
 
-## 👨‍💻 Author
+## Author
 
-**Shaik Mehaboob Sania**
+**Shaik Mehaboob Sania** — B.Tech CSE | Machine Learning Enthusiast
 
-B.Tech CSE | Machine Learning Enthusiast
+- GitHub: https://github.com/Mehaboobsania
+- LinkedIn: https://linkedin.com/in/mehaboob-sania-shaik-1b51142ba
 
-GitHub: https://github.com/Mehaboobsania
-LinkedIn: https://linkedin.com/in/mehaboob-sania-shaik-1b51142ba
+## License
 
----
-
-## 📜 License
-
-This project is developed for educational and internship purposes.
+Developed for educational and internship purposes.

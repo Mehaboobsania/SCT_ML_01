@@ -23,7 +23,7 @@ def train_linear_regression(X_train: pd.DataFrame, y_train: pd.Series, preproces
     logger.info("Model training complete.")
     return model_pipeline
 
-def evaluate_model(model: Pipeline, X_test: pd.DataFrame, y_test: pd.Series) -> dict:
+def evaluate_model(model: Pipeline, X_test: pd.DataFrame, y_test: pd.Series) -> tuple:
     logger.info("Evaluating model performance on test set...")
     y_pred = model.predict(X_test)
     mae = mean_absolute_error(y_test, y_pred)
@@ -71,7 +71,7 @@ def plot_regression_diagnostics(y_true: pd.Series, y_pred: np.ndarray, output_di
     plt.ylabel('Residuals (Actual - Predicted)')
     plt.grid(True, linestyle=':', alpha=0.6)
     plt.tight_layout()
-    residual_path = os.path.join(output_dir, 'residual_path.png')
+    residual_path = os.path.join(output_dir, 'residual_plot.png')
     plt.savefig(residual_path, dpi=150)
     plt.close()
     logger.info(f"Saved residual plot to {residual_path}")
